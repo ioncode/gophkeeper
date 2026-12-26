@@ -1,0 +1,320 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "gophkeeper.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AuthService",
+      "description": "AuthService управляет регистрацией и аутентификацией пользователей."
+    },
+    {
+      "name": "VaultService",
+      "description": "VaultService обеспечивает синхронизацию секретов и потоковую передачу бинарных файлов."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/auth/login": {
+      "post": {
+        "summary": "Login выполняет вход пользователя и возвращает сессионный токен.",
+        "operationId": "AuthService_Login",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AuthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LoginRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "summary": "Register регистрирует нового пользователя с клиентским производным ключом.",
+        "operationId": "AuthService_Register",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1AuthResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RegisterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/v1/auth/salt/{login}": {
+      "get": {
+        "summary": "GetSalt возвращает криптографическую соль пользователя для KDF на клиенте.",
+        "operationId": "AuthService_GetSalt",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetSaltResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/v1/vault/sync": {
+      "post": {
+        "summary": "Sync выполняет двустороннюю дельта-синхронизацию записей хранилища.",
+        "operationId": "VaultService_Sync",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SyncResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SyncRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VaultService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1AuthResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1GetSaltResponse": {
+      "type": "object",
+      "properties": {
+        "kdfSalt": {
+          "type": "string",
+          "format": "byte"
+        }
+      }
+    },
+    "v1ItemType": {
+      "type": "string",
+      "enum": [
+        "ITEM_TYPE_UNSPECIFIED",
+        "ITEM_TYPE_CREDENTIAL",
+        "ITEM_TYPE_TEXT",
+        "ITEM_TYPE_BINARY",
+        "ITEM_TYPE_CARD",
+        "ITEM_TYPE_OTP"
+      ],
+      "default": "ITEM_TYPE_UNSPECIFIED",
+      "description": "ItemType определяет поддерживаемые типы хранимых секретов (4 базовых + OTP)."
+    },
+    "v1LoginRequest": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string"
+        },
+        "authKey": {
+          "type": "string",
+          "format": "byte"
+        }
+      }
+    },
+    "v1RegisterRequest": {
+      "type": "object",
+      "properties": {
+        "login": {
+          "type": "string"
+        },
+        "authKey": {
+          "type": "string",
+          "format": "byte"
+        },
+        "kdfSalt": {
+          "type": "string",
+          "format": "byte"
+        }
+      }
+    },
+    "v1SyncRequest": {
+      "type": "object",
+      "properties": {
+        "lastKnownVersion": {
+          "type": "string",
+          "format": "int64"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1VaultItem"
+          }
+        }
+      }
+    },
+    "v1SyncResponse": {
+      "type": "object",
+      "properties": {
+        "currentServerVersion": {
+          "type": "string",
+          "format": "int64"
+        },
+        "updates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1VaultItem"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1VaultItem"
+          }
+        }
+      }
+    },
+    "v1VaultItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/v1ItemType"
+        },
+        "titleEncrypted": {
+          "type": "string",
+          "format": "byte"
+        },
+        "payloadEncrypted": {
+          "type": "string",
+          "format": "byte"
+        },
+        "metaEncrypted": {
+          "type": "string",
+          "format": "byte"
+        },
+        "version": {
+          "type": "string",
+          "format": "int64"
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
