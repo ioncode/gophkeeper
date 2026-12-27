@@ -313,6 +313,10 @@
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "int32"
         }
       }
     }

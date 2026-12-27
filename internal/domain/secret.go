@@ -55,6 +55,7 @@ type EncryptedItem struct {
 	PayloadEncrypted []byte
 	MetaEncrypted    []byte
 	Version          int64
+	Revision         int32
 	IsDeleted        bool
 	UpdatedAt        time.Time
 }

@@ -24,6 +24,7 @@ func protoToDomainItem(p *pb.VaultItem) (domain.EncryptedItem, error) {
 		PayloadEncrypted: p.GetPayloadEncrypted(),
 		MetaEncrypted:    p.GetMetaEncrypted(),
 		Version:          p.GetVersion(),
+		Revision:         p.GetRevision(),
 		IsDeleted:        p.GetIsDeleted(),
 		UpdatedAt:        updatedAt,
 	}, nil
@@ -37,6 +38,7 @@ func domainToProtoItem(d domain.EncryptedItem) *pb.VaultItem {
 		PayloadEncrypted: d.PayloadEncrypted,
 		MetaEncrypted:    d.MetaEncrypted,
 		Version:          d.Version,
+		Revision:         d.Revision,
 		IsDeleted:        d.IsDeleted,
 		UpdatedAt:        timestamppb.New(d.UpdatedAt),
 	}

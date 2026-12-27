@@ -93,6 +93,7 @@ message VaultItem {
   int64 version = 6;
   bool is_deleted = 7;
   google.protobuf.Timestamp updated_at = 8;
+  int32 revision = 9;
 }
 
 message SyncRequest {

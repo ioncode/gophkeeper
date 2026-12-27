@@ -48,7 +48,7 @@ func (r *VaultRepo) Sync(
 	for _, item := range changes {
 		var existing domain.EncryptedItem
 		err := tx.QueryRow(ctx, `
-			SELECT id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, is_deleted, updated_at
+			SELECT id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at
 			FROM vault_items
 			WHERE id = $1 AND user_id = $2
 			FOR UPDATE;
@@ -60,6 +60,7 @@ func (r *VaultRepo) Sync(
 			&existing.PayloadEncrypted,
 			&existing.MetaEncrypted,
 			&existing.Version,
+			&existing.Revision,
 			&existing.IsDeleted,
 			&existing.UpdatedAt,
 		)
@@ -68,7 +69,6 @@ func (r *VaultRepo) Sync(
 			return domain.SyncResult{}, fmt.Errorf("lock vault item %s: %w", item.ID, err)
 		}
 
-		// Если запись уже существует на сервере и её версия новее версии клиента — фиксируем конфликт
 		if err == nil && existing.Version > item.Version {
 			conflicts = append(conflicts, existing)
 			continue
@@ -77,8 +77,8 @@ func (r *VaultRepo) Sync(
 		maxVer++
 		if errors.Is(err, pgx.ErrNoRows) {
 			_, err = tx.Exec(ctx, `
-				INSERT INTO vault_items (id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, is_deleted, updated_at)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW());
+				INSERT INTO vault_items (id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, NOW());
 			`, item.ID, userID, item.Type, item.TitleEncrypted, item.PayloadEncrypted, item.MetaEncrypted, maxVer, item.IsDeleted)
 		} else {
 			_, err = tx.Exec(ctx, `
@@ -88,6 +88,7 @@ func (r *VaultRepo) Sync(
 				    payload_encrypted = $3,
 				    meta_encrypted = $4,
 				    version = $5,
+				    revision = revision + 1,
 				    is_deleted = $6,
 				    updated_at = NOW()
 				WHERE id = $7 AND user_id = $8;
@@ -99,7 +100,7 @@ func (r *VaultRepo) Sync(
 	}
 
 	rows, err := tx.Query(ctx, `
-		SELECT id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, is_deleted, updated_at
+		SELECT id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at
 		FROM vault_items
 		WHERE user_id = $1 AND version > $2
 		ORDER BY version ASC;
@@ -120,6 +121,7 @@ func (r *VaultRepo) Sync(
 			&u.PayloadEncrypted,
 			&u.MetaEncrypted,
 			&u.Version,
+			&u.Revision,
 			&u.IsDeleted,
 			&u.UpdatedAt,
 		); err != nil {

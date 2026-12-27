@@ -344,6 +344,7 @@ type VaultItem struct {
 	Version          int64                  `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
 	IsDeleted        bool                   `protobuf:"varint,7,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`
 	UpdatedAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Revision         int32                  `protobuf:"varint,9,opt,name=revision,proto3" json:"revision,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -432,6 +433,13 @@ func (x *VaultItem) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *VaultItem) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
 }
 
 type SyncRequest struct {
@@ -885,7 +893,7 @@ const file_gophkeeper_proto_rawDesc = "" +
 	"\fAuthResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x129\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xb9\x02\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xd5\x02\n" +
 	"\tVaultItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
 	"\x04type\x18\x02 \x01(\x0e2\x17.gophkeeper.v1.ItemTypeR\x04type\x12'\n" +
@@ -896,7 +904,8 @@ const file_gophkeeper_proto_rawDesc = "" +
 	"\n" +
 	"is_deleted\x18\a \x01(\bR\tisDeleted\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"o\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1a\n" +
+	"\brevision\x18\t \x01(\x05R\brevision\"o\n" +
 	"\vSyncRequest\x12,\n" +
 	"\x12last_known_version\x18\x01 \x01(\x03R\x10lastKnownVersion\x122\n" +
 	"\achanges\x18\x02 \x03(\v2\x18.gophkeeper.v1.VaultItemR\achanges\"\xb0\x01\n" +
