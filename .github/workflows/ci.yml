@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, dev]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master, dev]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run custom staticlint
+        run: go run ./cmd/staticlint ./internal/... ./cmd/...
+
+      - name: Run unit and integration tests with coverage
+        run: |
+          go test -race -coverpkg=./internal/... -coverprofile=coverage.out ./internal/... ./tests/integration/...
+          TOTAL=$(go tool cover -func=coverage.out | awk '/total:/ {sub("%","",$3); print $3}')
+          echo "Total coverage: ${TOTAL}%"
+          awk -v cov="$TOTAL" 'BEGIN { if (cov < 70.0) { print "Coverage below 70%"; exit 1 } }'
+
+      - name: Resolve build version
+        id: meta
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(git describe --tags --always --dirty 2>/dev/null || echo dev-${GITHUB_SHA::7})" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cross-compile release binaries
+        run: make build-all VERSION=${{ steps.meta.outputs.version }}
+
+      - name: Upload release binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: gophkeeper-binaries-${{ steps.meta.outputs.version }}
+          path: bin/
