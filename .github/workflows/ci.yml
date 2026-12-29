@@ -27,7 +27,8 @@ jobs:
 
       - name: Run unit and integration tests with coverage
         run: |
-          go test -race -coverpkg=./internal/... -coverprofile=coverage.out ./internal/... ./tests/integration/...
+          go test -race -coverpkg=./internal/... -coverprofile=coverage.out ./internal/...
+          go test -race -v ./tests/integration/...
           TOTAL=$(go tool cover -func=coverage.out | awk '/total:/ {sub("%","",$3); print $3}')
           echo "Total coverage: ${TOTAL}%"
           awk -v cov="$TOTAL" 'BEGIN { if (cov < 70.0) { print "Coverage below 70%"; exit 1 } }'
