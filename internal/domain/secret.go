@@ -49,7 +49,7 @@ type User struct {
 // EncryptedItem представляет запись хранилища в зашифрованном виде на сервере и в локальном кэше.
 type EncryptedItem struct {
 	ID               uuid.UUID
-	UserID           uuid.UUID
+	UserID           uuid.UUID `json:"-"`
 	Type             ItemType
 	TitleEncrypted   []byte
 	PayloadEncrypted []byte

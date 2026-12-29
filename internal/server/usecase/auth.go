@@ -5,12 +5,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/ioncode/gophkeeper/internal/domain"
 	"golang.org/x/crypto/bcrypt"
+)
+
+const (
+	minLoginLen = 3
+	maxLoginLen = 64
+	minSaltLen  = 16
 )
 
 // AuthToken представляет выпущенный сессионный токен доступа.
@@ -37,6 +44,7 @@ func NewAuthService(users domain.UserRepository, jwtSecret string, tokenTTL time
 
 // GetSalt возвращает криптографическую соль пользователя для KDF на стороне клиента.
 func (s *AuthService) GetSalt(ctx context.Context, login string) ([]byte, error) {
+	login = strings.TrimSpace(login)
 	if login == "" {
 		return nil, domain.ErrInvalidCredentials
 	}
@@ -49,7 +57,8 @@ func (s *AuthService) GetSalt(ctx context.Context, login string) ([]byte, error)
 
 // Register регистрирует нового пользователя с клиентским производным ключом authKey.
 func (s *AuthService) Register(ctx context.Context, login string, authKey, kdfSalt []byte) (AuthToken, error) {
-	if login == "" || len(authKey) == 0 || len(kdfSalt) == 0 {
+	login = strings.TrimSpace(login)
+	if len(login) < minLoginLen || len(login) > maxLoginLen || len(authKey) == 0 || len(kdfSalt) < minSaltLen {
 		return AuthToken{}, domain.ErrInvalidCredentials
 	}
 
@@ -72,6 +81,7 @@ func (s *AuthService) Register(ctx context.Context, login string, authKey, kdfSa
 
 // Login проверяет ключ аутентификации пользователя и выдаёт JWT-токен.
 func (s *AuthService) Login(ctx context.Context, login string, authKey []byte) (AuthToken, error) {
+	login = strings.TrimSpace(login)
 	if login == "" || len(authKey) == 0 {
 		return AuthToken{}, domain.ErrInvalidCredentials
 	}
