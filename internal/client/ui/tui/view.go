@@ -309,6 +309,7 @@ func (m Model) viewCreate() string {
 	specs := fieldsForType(m.createType)
 	rowsCount := len(specs) + 2
 
+	isEditing := m.editID != uuid.Nil
 	header := "НОВАЯ ЗАПИСЬ"
 	if m.editID != uuid.Nil {
 		header = "РЕДАКТИРОВАНИЕ ЗАПИСИ"
@@ -338,7 +339,10 @@ func (m Model) viewCreate() string {
 			b.WriteString(fmt.Sprintf("%s%s%s\n", cursor, spec.label, val))
 		}
 	}
-
-	b.WriteString("\n[Tab] Следующее поле  [←/→] Тип секрета  [Enter] Сохранить  [Esc] Отмена\n")
+	if isEditing {
+		b.WriteString("\n[Tab] Следующее поле  [Enter] Сохранить  [Esc] Отмена\n")
+	} else {
+		b.WriteString("\n[Tab] Следующее поле  [←/→] Тип секрета  [Enter] Сохранить  [Esc] Отмена\n")
+	}
 	return b.String()
 }

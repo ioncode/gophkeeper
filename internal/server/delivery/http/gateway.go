@@ -40,7 +40,7 @@ const swaggerUIHTML = `<!DOCTYPE html>
 func NewGatewayHandler(ctx context.Context, grpcTarget string, enableTLS bool, log ulog.Logger) (http.Handler, error) {
 	var dialCreds credentials.TransportCredentials
 	if enableTLS {
-		dialCreds = credentials.NewTLS(&tls.Config{InsecureSkipVerify: true})
+		dialCreds = credentials.NewTLS(&tls.Config{InsecureSkipVerify: true, MinVersion: tls.VersionTLS13}) //nolint:gosec // loopback proxy to local grpc server
 	} else {
 		dialCreds = insecure.NewCredentials()
 	}

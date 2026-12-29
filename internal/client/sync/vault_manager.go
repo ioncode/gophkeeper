@@ -73,6 +73,12 @@ func (m *VaultManager) Register(ctx context.Context, login, masterPassword strin
 		return err
 	}
 
+	if prev, prevErr := m.store.LoadSession(); prevErr == nil && prev.Login != "" && prev.Login != login {
+		if resetErr := m.store.ResetVaultData(); resetErr != nil {
+			return resetErr
+		}
+	}
+
 	m.encKey = keys.EncKey
 	return m.store.SaveSession(storage.Session{
 		Login:       login,
@@ -100,8 +106,14 @@ func (m *VaultManager) Login(ctx context.Context, login, masterPassword string) 
 	}
 
 	var lastVer int64
-	if prev, prevErr := m.store.LoadSession(); prevErr == nil && prev.Login == login {
-		lastVer = prev.LastKnownVersion
+	if prev, prevErr := m.store.LoadSession(); prevErr == nil {
+		if prev.Login == login {
+			lastVer = prev.LastKnownVersion
+		} else if prev.Login != "" {
+			if resetErr := m.store.ResetVaultData(); resetErr != nil {
+				return resetErr
+			}
+		}
 	}
 
 	m.encKey = keys.EncKey
@@ -314,23 +326,9 @@ func (m *VaultManager) Sync(ctx context.Context) (int, error) {
 		return 0, err
 	}
 
-	// Отправляем бинарные тела для новых/изменённых бинарных записей
-	for _, item := range dirty {
-		if item.Type == domain.ItemTypeBinary && !item.IsDeleted {
-			encBlob, bErr := m.store.GetBlob(item.ID)
-			if bErr == nil {
-				if upErr := m.client.UploadBlob(ctx, sess.AccessToken, item.ID, encBlob); upErr != nil {
-					return 0, upErr
-				}
-			}
-		}
-	}
-
 	if err := m.store.ApplyRemoteUpdates(res.Updates); err != nil {
 		return 0, err
 	}
-
-	// При конфликте принимаем актуальную серверную версию (Last-Write-Wins на стороне сервера)
 	if len(res.Conflicts) > 0 {
 		if err := m.store.ApplyRemoteUpdates(res.Conflicts); err != nil {
 			return len(res.Conflicts), err
@@ -341,6 +339,21 @@ func (m *VaultManager) Sync(ctx context.Context) (int, error) {
 	sess.UpdatedAt = time.Now().UTC()
 	if err := m.store.SaveSession(sess); err != nil {
 		return len(res.Conflicts), err
+	}
+
+	for _, item := range dirty {
+		if item.Type == domain.ItemTypeBinary && !item.IsDeleted {
+			encBlob, bErr := m.store.GetBlob(item.ID)
+			if bErr == nil {
+				if upErr := m.client.UploadBlob(ctx, sess.AccessToken, item.ID, encBlob); upErr != nil {
+					if stored, gErr := m.store.GetItem(item.ID); gErr == nil {
+						stored.Dirty = true
+						_ = m.store.PutItem(stored)
+					}
+					return len(res.Conflicts), upErr
+				}
+			}
+		}
 	}
 
 	return len(res.Conflicts), nil

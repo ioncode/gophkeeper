@@ -76,3 +76,18 @@ func (s *BoltStore) LoadSession() (Session, error) {
 	})
 	return sess, err
 }
+
+// ResetVaultData очищает локальные бакеты записей и бинарных файлов при смене учётной записи.
+func (s *BoltStore) ResetVaultData() error {
+	return s.db.Update(func(tx *bolt.Tx) error {
+		for _, b := range [][]byte{bucketItems, bucketBlobs} {
+			if err := tx.DeleteBucket(b); err != nil && !errors.Is(err, bolt.ErrBucketNotFound) {
+				return err
+			}
+			if _, err := tx.CreateBucket(b); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}

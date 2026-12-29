@@ -78,8 +78,8 @@ func (r *VaultRepo) Sync(
 		if errors.Is(err, pgx.ErrNoRows) {
 			_, err = tx.Exec(ctx, `
 				INSERT INTO vault_items (id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at)
-				VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8, NOW());
-			`, item.ID, userID, item.Type, item.TitleEncrypted, item.PayloadEncrypted, item.MetaEncrypted, maxVer, item.IsDeleted)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, GREATEST(1, $8), $9, NOW());
+			`, item.ID, userID, item.Type, item.TitleEncrypted, item.PayloadEncrypted, item.MetaEncrypted, maxVer, item.Revision, item.IsDeleted)
 		} else {
 			_, err = tx.Exec(ctx, `
 				UPDATE vault_items
@@ -88,11 +88,11 @@ func (r *VaultRepo) Sync(
 				    payload_encrypted = $3,
 				    meta_encrypted = $4,
 				    version = $5,
-				    revision = revision + 1,
-				    is_deleted = $6,
+				    revision = GREATEST(vault_items.revision + 1, $6),
+				    is_deleted = $7,
 				    updated_at = NOW()
-				WHERE id = $7 AND user_id = $8;
-			`, item.Type, item.TitleEncrypted, item.PayloadEncrypted, item.MetaEncrypted, maxVer, item.IsDeleted, item.ID, userID)
+				WHERE id = $8 AND user_id = $9;
+			`, item.Type, item.TitleEncrypted, item.PayloadEncrypted, item.MetaEncrypted, maxVer, item.Revision, item.IsDeleted, item.ID, userID)
 		}
 		if err != nil {
 			return domain.SyncResult{}, fmt.Errorf("upsert vault item %s: %w", item.ID, err)

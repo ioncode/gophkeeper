@@ -16,7 +16,7 @@ type ServerConfig struct {
 	DatabaseDSN   string        `flag:"d" env:"DATABASE_DSN" required:"true" usage:"DSN подключения к PostgreSQL"`
 	JWTSecret     string        `flag:"jwt-secret" env:"JWT_SECRET" required:"true" usage:"Секретный ключ подписи JWT-токенов"`
 	TokenTTL      time.Duration `flag:"token-ttl" env:"TOKEN_TTL" default:"24h" usage:"Время жизни токена доступа"`
-	MaxBlobSizeMB int         `flag:"max-blob-mb" env:"MAX_BLOB_MB" default:"25" usage:"Максимальный размер бинарного файла в МБ"`
+	MaxBlobSizeMB int           `flag:"max-blob-mb" env:"MAX_BLOB_MB" default:"25" usage:"Максимальный размер бинарного файла в МБ"`
 	EnableTLS     bool          `flag:"s" env:"ENABLE_TLS" default:"true" usage:"Включить TLS-шифрование"`
 	TLSCertPath   string        `flag:"tls-cert" env:"TLS_CERT" default:"" usage:"Путь к файлу TLS-сертификата (пусто = автогенерация)"`
 	TLSKeyPath    string        `flag:"tls-key" env:"TLS_KEY" default:"" usage:"Путь к файлу приватного ключа TLS"`
