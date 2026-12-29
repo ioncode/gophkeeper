@@ -58,8 +58,8 @@ func run(log ulog.Logger) error {
 		ulog.Bool("tls", cfg.EnableTLS),
 	)
 
-	if err := postgres.RunMigrations(cfg.DatabaseDSN); err != nil {
-		return fmt.Errorf("run db migrations: %w", err)
+	if migErr := postgres.RunMigrations(cfg.DatabaseDSN); migErr != nil {
+		return fmt.Errorf("run db migrations: %w", migErr)
 	}
 
 	rootCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM, syscall.SIGQUIT)

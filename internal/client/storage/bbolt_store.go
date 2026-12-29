@@ -8,6 +8,7 @@ import (
 
 	"github.com/goccy/go-json"
 	bolt "go.etcd.io/bbolt"
+	berrors "go.etcd.io/bbolt/errors"
 )
 
 const dirPerm os.FileMode = 0o700
@@ -81,7 +82,7 @@ func (s *BoltStore) LoadSession() (Session, error) {
 func (s *BoltStore) ResetVaultData() error {
 	return s.db.Update(func(tx *bolt.Tx) error {
 		for _, b := range [][]byte{bucketItems, bucketBlobs} {
-			if err := tx.DeleteBucket(b); err != nil && !errors.Is(err, bolt.ErrBucketNotFound) {
+			if err := tx.DeleteBucket(b); err != nil && !errors.Is(err, berrors.ErrBucketNotFound) {
 				return err
 			}
 			if _, err := tx.CreateBucket(b); err != nil {

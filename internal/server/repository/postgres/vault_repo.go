@@ -38,16 +38,15 @@ func (r *VaultRepo) Sync(
 	}()
 
 	var maxVer int64
-	if err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(version), 0) FROM vault_items WHERE user_id = $1`, userID).
-		Scan(&maxVer); err != nil {
-		return domain.SyncResult{}, fmt.Errorf("select max version: %w", err)
+	if verErr := tx.QueryRow(ctx, `SELECT COALESCE(MAX(version), 0) FROM vault_items WHERE user_id = $1`, userID).Scan(&maxVer); verErr != nil {
+		return domain.SyncResult{}, fmt.Errorf("select max version: %w", verErr)
 	}
 
 	var conflicts []domain.EncryptedItem
 
 	for _, item := range changes {
 		var existing domain.EncryptedItem
-		err := tx.QueryRow(ctx, `
+		qErr := tx.QueryRow(ctx, `
 			SELECT id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at
 			FROM vault_items
 			WHERE id = $1 AND user_id = $2
@@ -65,17 +64,17 @@ func (r *VaultRepo) Sync(
 			&existing.UpdatedAt,
 		)
 
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return domain.SyncResult{}, fmt.Errorf("lock vault item %s: %w", item.ID, err)
+		if qErr != nil && !errors.Is(qErr, pgx.ErrNoRows) {
+			return domain.SyncResult{}, fmt.Errorf("lock vault item %s: %w", item.ID, qErr)
 		}
 
-		if err == nil && existing.Version > item.Version {
+		if qErr == nil && existing.Version > item.Version {
 			conflicts = append(conflicts, existing)
 			continue
 		}
 
 		maxVer++
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(qErr, pgx.ErrNoRows) {
 			_, err = tx.Exec(ctx, `
 				INSERT INTO vault_items (id, user_id, item_type, title_encrypted, payload_encrypted, meta_encrypted, version, revision, is_deleted, updated_at)
 				VALUES ($1, $2, $3, $4, $5, $6, $7, GREATEST(1, $8), $9, NOW());

@@ -14,6 +14,7 @@ type wrappedServerStream struct {
 	ctx context.Context
 }
 
+// Context возвращает контекст запроса с идентификатором пользователя.
 func (w *wrappedServerStream) Context() context.Context {
 	return w.ctx
 }

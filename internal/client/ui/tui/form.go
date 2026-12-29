@@ -151,6 +151,7 @@ type formValidationError struct {
 	msg string
 }
 
+// Error возвращает текст ошибки валидации формы.
 func (e *formValidationError) Error() string {
 	return e.msg
 }

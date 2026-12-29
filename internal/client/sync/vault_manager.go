@@ -155,7 +155,7 @@ func (m *VaultManager) SaveStructured(id uuid.UUID, itemType domain.ItemType, ti
 
 	var currentVer int64
 	var nextRev int32 = 1
-	if existing, err := m.store.GetItem(id); err == nil {
+	if existing, getErr := m.store.GetItem(id); getErr == nil {
 		currentVer = existing.Version
 		nextRev = existing.Revision + 1
 	}
@@ -198,13 +198,13 @@ func (m *VaultManager) SaveBinary(id uuid.UUID, title string, rawData []byte, me
 		return uuid.Nil, err
 	}
 
-	if err := m.store.PutBlob(id, encBlob); err != nil {
-		return uuid.Nil, err
+	if blobErr := m.store.PutBlob(id, encBlob); blobErr != nil {
+		return uuid.Nil, blobErr
 	}
 
 	var currentVer int64
 	var nextRev int32 = 1
-	if existing, err := m.store.GetItem(id); err == nil {
+	if existing, getErr := m.store.GetItem(id); getErr == nil {
 		currentVer = existing.Version
 		nextRev = existing.Revision + 1
 	}
