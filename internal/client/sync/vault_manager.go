@@ -233,6 +233,9 @@ func (m *VaultManager) Delete(id uuid.UUID) error {
 	item.IsDeleted = true
 	item.Dirty = true
 	item.UpdatedAt = time.Now().UTC()
+	if item.Type == domain.ItemTypeBinary {
+		_ = m.store.DeleteBlob(id)
+	}
 	return m.store.PutItem(item)
 }
 

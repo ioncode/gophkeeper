@@ -125,3 +125,31 @@ func newOTPCmd(deps *appDeps) *cobra.Command {
 	_ = cmd.MarkFlagRequired("password")
 	return cmd
 }
+
+func newListCmd(deps *appDeps) *cobra.Command {
+	var password string
+	cmd := &cobra.Command{
+		Use:   "list",
+		Short: "Вывести список всех сохранённых записей и их UUID",
+		RunE: func(_ *cobra.Command, _ []string) error {
+			if err := deps.mgr.Unlock(password); err != nil {
+				return err
+			}
+			items, err := deps.mgr.ListDecrypted()
+			if err != nil {
+				return err
+			}
+			if len(items) == 0 {
+				fmt.Fprintln(os.Stdout, "Хранилище пусто.")
+				return nil
+			}
+			for _, it := range items {
+				fmt.Fprintf(os.Stdout, "[type=%d] %s | ID: %s | v%d\n", it.Type, it.Title, it.ID, it.Revision)
+			}
+			return nil
+		},
+	}
+	cmd.Flags().StringVarP(&password, "password", "p", "", "Мастер-пароль")
+	_ = cmd.MarkFlagRequired("password")
+	return cmd
+}

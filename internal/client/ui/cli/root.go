@@ -81,6 +81,7 @@ func NewRootCmd(build BuildInfo) *cobra.Command {
 		newRegisterCmd(deps),
 		newLoginCmd(deps),
 		newSyncCmd(deps),
+		newListCmd(deps),
 		newAddFileCmd(deps),
 		newGetFileCmd(deps),
 		newOTPCmd(deps),

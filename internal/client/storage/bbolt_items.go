@@ -110,3 +110,10 @@ func (s *BoltStore) GetBlob(itemID uuid.UUID) ([]byte, error) {
 	})
 	return data, err
 }
+
+// DeleteBlob удаляет зашифрованный бинарный файл из локального кэша.
+func (s *BoltStore) DeleteBlob(itemID uuid.UUID) error {
+	return s.db.Update(func(tx *bolt.Tx) error {
+		return tx.Bucket(bucketBlobs).Delete([]byte(itemID.String()))
+	})
+}
