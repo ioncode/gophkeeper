@@ -19,6 +19,7 @@ type ClientConfig struct {
 	DBPath        string
 	EnableTLS     bool
 	SkipTLSVerify bool
+	TLSCACert     string
 }
 
 // DefaultDBPath возвращает стандартный путь к локальной базе секретов в домашней директории.
@@ -31,12 +32,13 @@ func DefaultDBPath() string {
 }
 
 // LoadFromEnv считывает настройки клиента из переменных окружения с префиксом GK_.
+// По умолчанию TLS и проверка сертификата сервера включены (Secure by Default).
 func LoadFromEnv() ClientConfig {
 	cfg := ClientConfig{
 		ServerAddr:    defaultServerAddr,
 		DBPath:        DefaultDBPath(),
-		EnableTLS:     false,
-		SkipTLSVerify: true,
+		EnableTLS:     true,
+		SkipTLSVerify: false,
 	}
 
 	if addr := strings.TrimSpace(os.Getenv("GK_SERVER_ADDR")); addr != "" {
@@ -50,6 +52,9 @@ func LoadFromEnv() ClientConfig {
 	}
 	if skipVal := strings.TrimSpace(os.Getenv("GK_SKIP_TLS_VERIFY")); skipVal != "" {
 		cfg.SkipTLSVerify = strings.EqualFold(skipVal, "true") || skipVal == "1"
+	}
+	if caVal := strings.TrimSpace(os.Getenv("GK_CA_CERT")); caVal != "" {
+		cfg.TLSCACert = caVal
 	}
 
 	return cfg

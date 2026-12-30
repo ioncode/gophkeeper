@@ -4,7 +4,9 @@ package syncclient
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"fmt"
+	"os"
 	"time"
 
 	pb "github.com/ioncode/gophkeeper/api/gen/go"
@@ -28,15 +30,35 @@ type GRPCClient struct {
 	vault pb.VaultServiceClient
 }
 
-// NewGRPCClient устанавливает gRPC-соединение с сервером (с поддержкой TLS или без него).
-func NewGRPCClient(serverAddr string, enableTLS, skipTLSVerify bool) (*GRPCClient, error) {
+// NewGRPCClient устанавливает gRPC-соединение с сервером.
+// По умолчанию используется TLS 1.3 с проверкой сертификата сервера (через системный пул или caCertPath).
+func NewGRPCClient(serverAddr string, enableTLS, skipTLSVerify bool, caCertPath string) (*GRPCClient, error) {
 	var creds credentials.TransportCredentials
 	if enableTLS {
-		creds = credentials.NewTLS(&tls.Config{
-			InsecureSkipVerify: skipTLSVerify,
+		tlsCfg := &tls.Config{
+			InsecureSkipVerify: skipTLSVerify, //nolint:gosec // controlled via explicit insecure-tls flag for local debugging
 			MinVersion:         tls.VersionTLS13,
-		})
+		}
+		if skipTLSVerify {
+			fmt.Fprintln(os.Stderr, "ПРЕДУПРЕЖДЕНИЕ: проверка TLS-сертификата сервера отключена (--insecure-tls). Используйте только для локальной отладки.")
+		}
+		if caCertPath != "" {
+			pemData, err := os.ReadFile(caCertPath)
+			if err != nil {
+				return nil, fmt.Errorf("read ca certificate %s: %w", caCertPath, err)
+			}
+			pool, err := x509.SystemCertPool()
+			if err != nil || pool == nil {
+				pool = x509.NewCertPool()
+			}
+			if !pool.AppendCertsFromPEM(pemData) {
+				return nil, fmt.Errorf("failed to parse PEM certificate from %s", caCertPath)
+			}
+			tlsCfg.RootCAs = pool
+		}
+		creds = credentials.NewTLS(tlsCfg)
 	} else {
+		fmt.Fprintln(os.Stderr, "ПРЕДУПРЕЖДЕНИЕ: TLS-шифрование отключено (--tls=false). Трафик передаётся в открытом виде, используйте только для локальной отладки.")
 		creds = insecure.NewCredentials()
 	}
 

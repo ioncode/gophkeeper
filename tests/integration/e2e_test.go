@@ -103,11 +103,11 @@ func TestFullClientServerSyncE2E(t *testing.T) {
 	require.NoError(t, err)
 	defer func() { _ = storeB.Close() }()
 
-	grpcA, err := syncclient.NewGRPCClient(lis.Addr().String(), false, true)
+	grpcA, err := syncclient.NewGRPCClient(lis.Addr().String(), false, true, "")
 	require.NoError(t, err)
 	defer func() { _ = grpcA.Close() }()
 
-	grpcB, err := syncclient.NewGRPCClient(lis.Addr().String(), false, true)
+	grpcB, err := syncclient.NewGRPCClient(lis.Addr().String(), false, true, "")
 	require.NoError(t, err)
 	defer func() { _ = grpcB.Close() }()
 

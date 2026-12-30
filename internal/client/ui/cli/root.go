@@ -44,7 +44,7 @@ func NewRootCmd(build BuildInfo) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			client, err := syncclient.NewGRPCClient(deps.cfg.ServerAddr, deps.cfg.EnableTLS, deps.cfg.SkipTLSVerify)
+			client, err := syncclient.NewGRPCClient(deps.cfg.ServerAddr, deps.cfg.EnableTLS, deps.cfg.SkipTLSVerify, deps.cfg.TLSCACert)
 			if err != nil {
 				_ = store.Close()
 				return err
@@ -74,7 +74,8 @@ func NewRootCmd(build BuildInfo) *cobra.Command {
 	rootCmd.PersistentFlags().StringVar(&deps.cfg.ServerAddr, "server", cfg.ServerAddr, "Адрес gRPC-сервера")
 	rootCmd.PersistentFlags().StringVar(&deps.cfg.DBPath, "db", cfg.DBPath, "Путь к локальной базе секретов")
 	rootCmd.PersistentFlags().BoolVar(&deps.cfg.EnableTLS, "tls", cfg.EnableTLS, "Использовать TLS-соединение")
-	rootCmd.PersistentFlags().BoolVar(&deps.cfg.SkipTLSVerify, "insecure-tls", cfg.SkipTLSVerify, "Не проверять самоподписанный сертификат")
+	rootCmd.PersistentFlags().BoolVar(&deps.cfg.SkipTLSVerify, "insecure-tls", cfg.SkipTLSVerify, "Отключить проверку TLS-сертификата (только для отладки)")
+	rootCmd.PersistentFlags().StringVar(&deps.cfg.TLSCACert, "ca-cert", cfg.TLSCACert, "Путь к корневому/самоподписанному CA-сертификату сервера (PEM)")
 
 	rootCmd.AddCommand(
 		newVersionCmd(build),

@@ -12,6 +12,7 @@
 # Тесты и покрытие
 *.test
 *.out
+coverage
 coverage.txt
 coverage.html
 
