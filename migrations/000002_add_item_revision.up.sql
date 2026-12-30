@@ -1,0 +1,2 @@
+ALTER TABLE vault_items
+    ADD COLUMN revision INT NOT NULL DEFAULT 1;

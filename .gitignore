@@ -1,0 +1,28 @@
+# Скомпилированные бинарники и артефакты сборки
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/server
+/client
+/gophkeeper
+/bin/
+
+# Тесты и покрытие
+*.test
+*.out
+coverage
+coverage.txt
+coverage.html
+
+# Локальные файлы клиента и БД
+*.db
+*.bbolt
+.env
+
+# IDE и ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

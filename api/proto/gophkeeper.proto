@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package gophkeeper.v1;
+
+option go_package = "github.com/ioncode/gophkeeper/api/gen/go;gophkeeperv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+// ItemType определяет поддерживаемые типы хранимых секретов (4 базовых + OTP).
+enum ItemType {
+  ITEM_TYPE_UNSPECIFIED = 0;
+  ITEM_TYPE_CREDENTIAL = 1;
+  ITEM_TYPE_TEXT = 2;
+  ITEM_TYPE_BINARY = 3;
+  ITEM_TYPE_CARD = 4;
+  ITEM_TYPE_OTP = 5;
+}
+
+// AuthService управляет регистрацией и аутентификацией пользователей.
+service AuthService {
+  // GetSalt возвращает криптографическую соль пользователя для KDF на клиенте.
+  rpc GetSalt(GetSaltRequest) returns (GetSaltResponse) {
+    option (google.api.http) = {
+      get: "/v1/auth/salt/{login}"
+    };
+  }
+
+  // Register регистрирует нового пользователя с клиентским производным ключом.
+  rpc Register(RegisterRequest) returns (AuthResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/register"
+      body: "*"
+    };
+  }
+
+  // Login выполняет вход пользователя и возвращает сессионный токен.
+  rpc Login(LoginRequest) returns (AuthResponse) {
+    option (google.api.http) = {
+      post: "/v1/auth/login"
+      body: "*"
+    };
+  }
+}
+
+// VaultService обеспечивает синхронизацию секретов и потоковую передачу бинарных файлов.
+service VaultService {
+  // Sync выполняет двустороннюю дельта-синхронизацию записей хранилища.
+  rpc Sync(SyncRequest) returns (SyncResponse) {
+    option (google.api.http) = {
+      post: "/v1/vault/sync"
+      body: "*"
+    };
+  }
+
+  // UploadBlob принимает зашифрованный бинарный файл потоком чанков.
+  rpc UploadBlob(stream UploadBlobRequest) returns (UploadBlobResponse);
+
+  // DownloadBlob отдает зашифрованный бинарный файл потоком чанков.
+  rpc DownloadBlob(DownloadBlobRequest) returns (stream DownloadBlobResponse);
+}
+
+message GetSaltRequest {
+  string login = 1;
+}
+
+message GetSaltResponse {
+  bytes kdf_salt = 1;
+}
+
+message RegisterRequest {
+  string login = 1;
+  bytes auth_key = 2;
+  bytes kdf_salt = 3;
+}
+
+message LoginRequest {
+  string login = 1;
+  bytes auth_key = 2;
+}
+
+message AuthResponse {
+  string access_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message VaultItem {
+  string id = 1;
+  ItemType type = 2;
+  bytes title_encrypted = 3;
+  bytes payload_encrypted = 4;
+  bytes meta_encrypted = 5;
+  int64 version = 6;
+  bool is_deleted = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  int32 revision = 9;
+}
+
+message SyncRequest {
+  int64 last_known_version = 1;
+  repeated VaultItem changes = 2;
+}
+
+message SyncResponse {
+  int64 current_server_version = 1;
+  repeated VaultItem updates = 2;
+  repeated VaultItem conflicts = 3;
+}
+
+message BlobMetadata {
+  string item_id = 1;
+  bytes checksum_sha256 = 2;
+  int64 total_size = 3;
+}
+
+message UploadBlobRequest {
+  oneof data {
+    BlobMetadata metadata = 1;
+    bytes chunk = 2;
+  }
+}
+
+message UploadBlobResponse {
+  string item_id = 1;
+  int64 received_bytes = 2;
+}
+
+message DownloadBlobRequest {
+  string item_id = 1;
+}
+
+message DownloadBlobResponse {
+  oneof data {
+    BlobMetadata metadata = 1;
+    bytes chunk = 2;
+  }
+}
