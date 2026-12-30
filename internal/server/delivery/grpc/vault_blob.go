@@ -71,10 +71,10 @@ func (h *VaultHandler) UploadBlob(stream grpc.ClientStreamingServer[pb.UploadBlo
 		return mapBlobError(err)
 	}
 
-	return stream.SendAndClose(&pb.UploadBlobResponse{
+	return stream.SendAndClose(pb.UploadBlobResponse_builder{
 		ItemId:        itemID.String(),
 		ReceivedBytes: info.SizeBytes,
-	})
+	}.Build())
 }
 
 // DownloadBlob отдает зашифрованный бинарный файл потоком чанков по 64 КБ.
@@ -95,25 +95,24 @@ func (h *VaultHandler) DownloadBlob(req *pb.DownloadBlobRequest, stream grpc.Ser
 		return mapBlobError(err)
 	}
 
-	if err := stream.Send(&pb.DownloadBlobResponse{
-		Data: &pb.DownloadBlobResponse_Metadata{
-			Metadata: &pb.BlobMetadata{
-				ItemId:         info.ItemID.String(),
-				ChecksumSha256: info.ChecksumSHA256,
-				TotalSize:      info.SizeBytes,
-			},
-		},
-	}); err != nil {
+	metaResp := pb.DownloadBlobResponse_builder{
+		Metadata: pb.BlobMetadata_builder{
+			ItemId:         info.ItemID.String(),
+			ChecksumSha256: info.ChecksumSHA256,
+			TotalSize:      info.SizeBytes,
+		}.Build(),
+	}.Build()
+
+	if err := stream.Send(metaResp); err != nil {
 		return err
 	}
 
 	for offset := 0; offset < len(data); offset += blobChunkSize {
 		end := min(offset+blobChunkSize, len(data))
-		if err := stream.Send(&pb.DownloadBlobResponse{
-			Data: &pb.DownloadBlobResponse_Chunk{
-				Chunk: data[offset:end],
-			},
-		}); err != nil {
+		chunkResp := pb.DownloadBlobResponse_builder{
+			Chunk: data[offset:end],
+		}.Build()
+		if err := stream.Send(chunkResp); err != nil {
 			return err
 		}
 	}

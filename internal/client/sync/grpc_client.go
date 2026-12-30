@@ -59,7 +59,7 @@ func (c *GRPCClient) Close() error {
 
 // GetSalt запрашивает криптографическую соль пользователя с сервера.
 func (c *GRPCClient) GetSalt(ctx context.Context, login string) ([]byte, error) {
-	resp, err := c.auth.GetSalt(ctx, &pb.GetSaltRequest{Login: login})
+	resp, err := c.auth.GetSalt(ctx, pb.GetSaltRequest_builder{Login: login}.Build())
 	if err != nil {
 		return nil, fmt.Errorf("rpc get salt: %w", err)
 	}
@@ -68,11 +68,11 @@ func (c *GRPCClient) GetSalt(ctx context.Context, login string) ([]byte, error) 
 
 // Register регистрирует нового пользователя на сервере и возвращает JWT-токен.
 func (c *GRPCClient) Register(ctx context.Context, login string, authKey, kdfSalt []byte) (string, error) {
-	resp, err := c.auth.Register(ctx, &pb.RegisterRequest{
+	resp, err := c.auth.Register(ctx, pb.RegisterRequest_builder{
 		Login:   login,
 		AuthKey: authKey,
 		KdfSalt: kdfSalt,
-	})
+	}.Build())
 	if err != nil {
 		return "", fmt.Errorf("rpc register: %w", err)
 	}
@@ -81,10 +81,10 @@ func (c *GRPCClient) Register(ctx context.Context, login string, authKey, kdfSal
 
 // Login выполняет аутентификацию и возвращает JWT-токен.
 func (c *GRPCClient) Login(ctx context.Context, login string, authKey []byte) (string, error) {
-	resp, err := c.auth.Login(ctx, &pb.LoginRequest{
+	resp, err := c.auth.Login(ctx, pb.LoginRequest_builder{
 		Login:   login,
 		AuthKey: authKey,
-	})
+	}.Build())
 	if err != nil {
 		return "", fmt.Errorf("rpc login: %w", err)
 	}

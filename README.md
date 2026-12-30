@@ -99,3 +99,22 @@ make cover
 # Кросс-компиляция клиента под Linux, macOS (amd64/arm64) и Windows с метаданными сборки
 make build-all VERSION=v1.0.0
 ```
+
+## Кодогенерация gRPC и OpenAPI
+
+Контракты API описаны в `api/proto/gophkeeper.proto` и генерируются с использованием `API_HYBRID` (совместимость Opaque API с `grpc-gateway`).
+
+1. Установите `protoc` (версии `v29+` / `v37+`) и зафиксированные версии Go-плагинов:
+   ```bash
+   make install-tools
+   ```
+   Устанавливаемые плагины:
+   - `protoc-gen-go` (`v1.36.12`)
+   - `protoc-gen-go-grpc` (`v1.6.2`)
+   - `protoc-gen-grpc-gateway` (`v2.35.0`)
+   - `protoc-gen-openapiv2` (`v2.35.0`)
+
+2. Перегенерируйте Go-код и Swagger-спецификацию (`api/openapi/gophkeeper.swagger.json`):
+   ```bash
+   make generate
+   ```

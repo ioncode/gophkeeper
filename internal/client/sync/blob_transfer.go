@@ -23,7 +23,7 @@ func (c *GRPCClient) SyncItems(
 ) (domain.SyncResult, error) {
 	pbChanges := make([]*pb.VaultItem, 0, len(changes))
 	for _, ch := range changes {
-		pbChanges = append(pbChanges, &pb.VaultItem{
+		pbChanges = append(pbChanges, pb.VaultItem_builder{
 			Id:               ch.ID.String(),
 			Type:             pb.ItemType(ch.Type),
 			TitleEncrypted:   ch.TitleEncrypted,
@@ -33,13 +33,13 @@ func (c *GRPCClient) SyncItems(
 			Revision:         ch.Revision,
 			IsDeleted:        ch.IsDeleted,
 			UpdatedAt:        timestamppb.New(ch.UpdatedAt),
-		})
+		}.Build())
 	}
 
-	resp, err := c.vault.Sync(withAuthToken(ctx, token), &pb.SyncRequest{
+	resp, err := c.vault.Sync(withAuthToken(ctx, token), pb.SyncRequest_builder{
 		LastKnownVersion: lastKnownVersion,
 		Changes:          pbChanges,
-	})
+	}.Build())
 	if err != nil {
 		return domain.SyncResult{}, fmt.Errorf("rpc sync: %w", err)
 	}
@@ -68,26 +68,24 @@ func (c *GRPCClient) UploadBlob(ctx context.Context, token string, itemID uuid.U
 	}
 
 	sum := sha256.Sum256(encryptedData)
-	err = stream.Send(&pb.UploadBlobRequest{
-		Data: &pb.UploadBlobRequest_Metadata{
-			Metadata: &pb.BlobMetadata{
-				ItemId:         itemID.String(),
-				ChecksumSha256: sum[:],
-				TotalSize:      int64(len(encryptedData)),
-			},
-		},
-	})
-	if err != nil {
+	metaReq := pb.UploadBlobRequest_builder{
+		Metadata: pb.BlobMetadata_builder{
+			ItemId:         itemID.String(),
+			ChecksumSha256: sum[:],
+			TotalSize:      int64(len(encryptedData)),
+		}.Build(),
+	}.Build()
+
+	if err := stream.Send(metaReq); err != nil {
 		return fmt.Errorf("send blob metadata: %w", err)
 	}
 
 	for offset := 0; offset < len(encryptedData); offset += BlobChunkSize {
 		end := min(offset+BlobChunkSize, len(encryptedData))
-		if sendErr := stream.Send(&pb.UploadBlobRequest{
-			Data: &pb.UploadBlobRequest_Chunk{
-				Chunk: encryptedData[offset:end],
-			},
-		}); sendErr != nil {
+		chunkReq := pb.UploadBlobRequest_builder{
+			Chunk: encryptedData[offset:end],
+		}.Build()
+		if sendErr := stream.Send(chunkReq); sendErr != nil {
 			return fmt.Errorf("send blob chunk: %w", sendErr)
 		}
 	}
@@ -100,9 +98,9 @@ func (c *GRPCClient) UploadBlob(ctx context.Context, token string, itemID uuid.U
 
 // DownloadBlob скачивает зашифрованный бинарный файл с сервера потоком чанков и сверяет SHA-256.
 func (c *GRPCClient) DownloadBlob(ctx context.Context, token string, itemID uuid.UUID) ([]byte, error) {
-	stream, err := c.vault.DownloadBlob(withAuthToken(ctx, token), &pb.DownloadBlobRequest{
+	stream, err := c.vault.DownloadBlob(withAuthToken(ctx, token), pb.DownloadBlobRequest_builder{
 		ItemId: itemID.String(),
-	})
+	}.Build())
 	if err != nil {
 		return nil, fmt.Errorf("open download stream: %w", err)
 	}

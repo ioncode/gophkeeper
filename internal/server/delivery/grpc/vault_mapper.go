@@ -2,6 +2,7 @@ package grpcserver
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	pb "github.com/ioncode/gophkeeper/api/gen/go"
@@ -15,7 +16,10 @@ func protoToDomainItem(p *pb.VaultItem) (domain.EncryptedItem, error) {
 		return domain.EncryptedItem{}, fmt.Errorf("invalid item uuid %q: %w", p.GetId(), err)
 	}
 
-	var updatedAt = p.GetUpdatedAt().AsTime()
+	updatedAt := time.Now().UTC()
+	if p.GetUpdatedAt() != nil {
+		updatedAt = p.GetUpdatedAt().AsTime()
+	}
 
 	return domain.EncryptedItem{
 		ID:               id,
@@ -31,7 +35,7 @@ func protoToDomainItem(p *pb.VaultItem) (domain.EncryptedItem, error) {
 }
 
 func domainToProtoItem(d domain.EncryptedItem) *pb.VaultItem {
-	return &pb.VaultItem{
+	return pb.VaultItem_builder{
 		Id:               d.ID.String(),
 		Type:             pb.ItemType(d.Type),
 		TitleEncrypted:   d.TitleEncrypted,
@@ -41,5 +45,5 @@ func domainToProtoItem(d domain.EncryptedItem) *pb.VaultItem {
 		Revision:         d.Revision,
 		IsDeleted:        d.IsDeleted,
 		UpdatedAt:        timestamppb.New(d.UpdatedAt),
-	}
+	}.Build()
 }

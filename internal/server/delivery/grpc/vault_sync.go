@@ -68,9 +68,9 @@ func (h *VaultHandler) Sync(ctx context.Context, req *pb.SyncRequest) (*pb.SyncR
 		conflicts = append(conflicts, domainToProtoItem(c))
 	}
 
-	return &pb.SyncResponse{
+	return pb.SyncResponse_builder{
 		CurrentServerVersion: res.CurrentServerVersion,
 		Updates:              updates,
 		Conflicts:            conflicts,
-	}, nil
+	}.Build(), nil
 }

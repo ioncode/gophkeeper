@@ -104,39 +104,41 @@ func TestGRPCServerHandlersAndInterceptors(t *testing.T) {
 	vaultCli := pb.NewVaultServiceClient(conn)
 
 	// 1. Запрос без токена должен отклоняться перехватчиком
-	_, err = vaultCli.Sync(ctx, &pb.SyncRequest{})
+	_, err = vaultCli.Sync(ctx, pb.SyncRequest_builder{}.Build())
 	assert.Equal(t, codes.Unauthenticated, status.Code(err))
 
 	// 2. Регистрация, получение соли и вход
 	salt := []byte("0123456789abcdef")
 	authKey := []byte("auth_key_32_bytes_secret_value!!")
-	regResp, err := authCli.Register(ctx, &pb.RegisterRequest{
+	regResp, err := authCli.Register(ctx, pb.RegisterRequest_builder{
 		Login:   "bob",
 		AuthKey: authKey,
 		KdfSalt: salt,
-	})
+	}.Build())
 	require.NoError(t, err)
 	assert.NotEmpty(t, regResp.GetAccessToken())
 
-	saltResp, err := authCli.GetSalt(ctx, &pb.GetSaltRequest{Login: "bob"})
+	saltResp, err := authCli.GetSalt(ctx, pb.GetSaltRequest_builder{Login: "bob"}.Build())
 	require.NoError(t, err)
 	assert.Equal(t, salt, saltResp.GetKdfSalt())
 
-	loginResp, err := authCli.Login(ctx, &pb.LoginRequest{Login: "bob", AuthKey: authKey})
+	loginResp, err := authCli.Login(ctx, pb.LoginRequest_builder{Login: "bob", AuthKey: authKey}.Build())
 	require.NoError(t, err)
 
 	authCtx := metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+loginResp.GetAccessToken())
 
 	// 3. Синхронизация записи
 	itemID := uuid.New()
-	syncResp, err := vaultCli.Sync(authCtx, &pb.SyncRequest{
+	syncResp, err := vaultCli.Sync(authCtx, pb.SyncRequest_builder{
 		LastKnownVersion: 0,
-		Changes: []*pb.VaultItem{{
-			Id:             itemID.String(),
-			Type:           pb.ItemType_ITEM_TYPE_TEXT,
-			TitleEncrypted: []byte("enc_title"),
-		}},
-	})
+		Changes: []*pb.VaultItem{
+			pb.VaultItem_builder{
+				Id:             itemID.String(),
+				Type:           pb.ItemType_ITEM_TYPE_TEXT,
+				TitleEncrypted: []byte("enc_title"),
+			}.Build(),
+		},
+	}.Build())
 	require.NoError(t, err)
 	assert.Equal(t, int64(1), syncResp.GetCurrentServerVersion())
 
@@ -146,23 +148,21 @@ func TestGRPCServerHandlersAndInterceptors(t *testing.T) {
 
 	upStream, err := vaultCli.UploadBlob(authCtx)
 	require.NoError(t, err)
-	require.NoError(t, upStream.Send(&pb.UploadBlobRequest{
-		Data: &pb.UploadBlobRequest_Metadata{
-			Metadata: &pb.BlobMetadata{
-				ItemId:         itemID.String(),
-				ChecksumSha256: sum[:],
-				TotalSize:      int64(len(blobData)),
-			},
-		},
-	}))
-	require.NoError(t, upStream.Send(&pb.UploadBlobRequest{
-		Data: &pb.UploadBlobRequest_Chunk{Chunk: blobData},
-	}))
+	require.NoError(t, upStream.Send(pb.UploadBlobRequest_builder{
+		Metadata: pb.BlobMetadata_builder{
+			ItemId:         itemID.String(),
+			ChecksumSha256: sum[:],
+			TotalSize:      int64(len(blobData)),
+		}.Build(),
+	}.Build()))
+	require.NoError(t, upStream.Send(pb.UploadBlobRequest_builder{
+		Chunk: blobData,
+	}.Build()))
 	upResp, err := upStream.CloseAndRecv()
 	require.NoError(t, err)
 	assert.Equal(t, int64(len(blobData)), upResp.GetReceivedBytes())
 
-	downStream, err := vaultCli.DownloadBlob(authCtx, &pb.DownloadBlobRequest{ItemId: itemID.String()})
+	downStream, err := vaultCli.DownloadBlob(authCtx, pb.DownloadBlobRequest_builder{ItemId: itemID.String()}.Build())
 	require.NoError(t, err)
 	first, err := downStream.Recv()
 	require.NoError(t, err)

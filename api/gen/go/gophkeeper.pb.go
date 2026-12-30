@@ -4,6 +4,8 @@
 // 	protoc        v7.37.0
 // source: gophkeeper.proto
 
+//go:build !protoopaque
+
 package gophkeeperv1
 
 import (
@@ -12,7 +14,6 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
-	sync "sync"
 	unsafe "unsafe"
 )
 
@@ -77,13 +78,8 @@ func (x ItemType) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use ItemType.Descriptor instead.
-func (ItemType) EnumDescriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{0}
-}
-
 type GetSaltRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -114,11 +110,6 @@ func (x *GetSaltRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetSaltRequest.ProtoReflect.Descriptor instead.
-func (*GetSaltRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{0}
-}
-
 func (x *GetSaltRequest) GetLogin() string {
 	if x != nil {
 		return x.Login
@@ -126,8 +117,26 @@ func (x *GetSaltRequest) GetLogin() string {
 	return ""
 }
 
+func (x *GetSaltRequest) SetLogin(v string) {
+	x.Login = v
+}
+
+type GetSaltRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Login string
+}
+
+func (b0 GetSaltRequest_builder) Build() *GetSaltRequest {
+	m0 := &GetSaltRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Login = b.Login
+	return m0
+}
+
 type GetSaltResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	KdfSalt       []byte                 `protobuf:"bytes,1,opt,name=kdf_salt,json=kdfSalt,proto3" json:"kdf_salt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -158,11 +167,6 @@ func (x *GetSaltResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetSaltResponse.ProtoReflect.Descriptor instead.
-func (*GetSaltResponse) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{1}
-}
-
 func (x *GetSaltResponse) GetKdfSalt() []byte {
 	if x != nil {
 		return x.KdfSalt
@@ -170,8 +174,29 @@ func (x *GetSaltResponse) GetKdfSalt() []byte {
 	return nil
 }
 
+func (x *GetSaltResponse) SetKdfSalt(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.KdfSalt = v
+}
+
+type GetSaltResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	KdfSalt []byte
+}
+
+func (b0 GetSaltResponse_builder) Build() *GetSaltResponse {
+	m0 := &GetSaltResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.KdfSalt = b.KdfSalt
+	return m0
+}
+
 type RegisterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	AuthKey       []byte                 `protobuf:"bytes,2,opt,name=auth_key,json=authKey,proto3" json:"auth_key,omitempty"`
 	KdfSalt       []byte                 `protobuf:"bytes,3,opt,name=kdf_salt,json=kdfSalt,proto3" json:"kdf_salt,omitempty"`
@@ -204,11 +229,6 @@ func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
-func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{2}
-}
-
 func (x *RegisterRequest) GetLogin() string {
 	if x != nil {
 		return x.Login
@@ -230,8 +250,44 @@ func (x *RegisterRequest) GetKdfSalt() []byte {
 	return nil
 }
 
+func (x *RegisterRequest) SetLogin(v string) {
+	x.Login = v
+}
+
+func (x *RegisterRequest) SetAuthKey(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.AuthKey = v
+}
+
+func (x *RegisterRequest) SetKdfSalt(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.KdfSalt = v
+}
+
+type RegisterRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Login   string
+	AuthKey []byte
+	KdfSalt []byte
+}
+
+func (b0 RegisterRequest_builder) Build() *RegisterRequest {
+	m0 := &RegisterRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Login = b.Login
+	x.AuthKey = b.AuthKey
+	x.KdfSalt = b.KdfSalt
+	return m0
+}
+
 type LoginRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
 	AuthKey       []byte                 `protobuf:"bytes,2,opt,name=auth_key,json=authKey,proto3" json:"auth_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -263,11 +319,6 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
-func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{3}
-}
-
 func (x *LoginRequest) GetLogin() string {
 	if x != nil {
 		return x.Login
@@ -282,8 +333,35 @@ func (x *LoginRequest) GetAuthKey() []byte {
 	return nil
 }
 
+func (x *LoginRequest) SetLogin(v string) {
+	x.Login = v
+}
+
+func (x *LoginRequest) SetAuthKey(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.AuthKey = v
+}
+
+type LoginRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Login   string
+	AuthKey []byte
+}
+
+func (b0 LoginRequest_builder) Build() *LoginRequest {
+	m0 := &LoginRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Login = b.Login
+	x.AuthKey = b.AuthKey
+	return m0
+}
+
 type AuthResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -315,11 +393,6 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
-func (*AuthResponse) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{4}
-}
-
 func (x *AuthResponse) GetAccessToken() string {
 	if x != nil {
 		return x.AccessToken
@@ -334,8 +407,43 @@ func (x *AuthResponse) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *AuthResponse) SetAccessToken(v string) {
+	x.AccessToken = v
+}
+
+func (x *AuthResponse) SetExpiresAt(v *timestamppb.Timestamp) {
+	x.ExpiresAt = v
+}
+
+func (x *AuthResponse) HasExpiresAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.ExpiresAt != nil
+}
+
+func (x *AuthResponse) ClearExpiresAt() {
+	x.ExpiresAt = nil
+}
+
+type AuthResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	AccessToken string
+	ExpiresAt   *timestamppb.Timestamp
+}
+
+func (b0 AuthResponse_builder) Build() *AuthResponse {
+	m0 := &AuthResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.AccessToken = b.AccessToken
+	x.ExpiresAt = b.ExpiresAt
+	return m0
+}
+
 type VaultItem struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
+	state            protoimpl.MessageState `protogen:"hybrid.v1"`
 	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Type             ItemType               `protobuf:"varint,2,opt,name=type,proto3,enum=gophkeeper.v1.ItemType" json:"type,omitempty"`
 	TitleEncrypted   []byte                 `protobuf:"bytes,3,opt,name=title_encrypted,json=titleEncrypted,proto3" json:"title_encrypted,omitempty"`
@@ -372,11 +480,6 @@ func (x *VaultItem) ProtoReflect() protoreflect.Message {
 		return ms
 	}
 	return mi.MessageOf(x)
-}
-
-// Deprecated: Use VaultItem.ProtoReflect.Descriptor instead.
-func (*VaultItem) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *VaultItem) GetId() string {
@@ -442,8 +545,94 @@ func (x *VaultItem) GetRevision() int32 {
 	return 0
 }
 
+func (x *VaultItem) SetId(v string) {
+	x.Id = v
+}
+
+func (x *VaultItem) SetType(v ItemType) {
+	x.Type = v
+}
+
+func (x *VaultItem) SetTitleEncrypted(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.TitleEncrypted = v
+}
+
+func (x *VaultItem) SetPayloadEncrypted(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.PayloadEncrypted = v
+}
+
+func (x *VaultItem) SetMetaEncrypted(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.MetaEncrypted = v
+}
+
+func (x *VaultItem) SetVersion(v int64) {
+	x.Version = v
+}
+
+func (x *VaultItem) SetIsDeleted(v bool) {
+	x.IsDeleted = v
+}
+
+func (x *VaultItem) SetUpdatedAt(v *timestamppb.Timestamp) {
+	x.UpdatedAt = v
+}
+
+func (x *VaultItem) SetRevision(v int32) {
+	x.Revision = v
+}
+
+func (x *VaultItem) HasUpdatedAt() bool {
+	if x == nil {
+		return false
+	}
+	return x.UpdatedAt != nil
+}
+
+func (x *VaultItem) ClearUpdatedAt() {
+	x.UpdatedAt = nil
+}
+
+type VaultItem_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Id               string
+	Type             ItemType
+	TitleEncrypted   []byte
+	PayloadEncrypted []byte
+	MetaEncrypted    []byte
+	Version          int64
+	IsDeleted        bool
+	UpdatedAt        *timestamppb.Timestamp
+	Revision         int32
+}
+
+func (b0 VaultItem_builder) Build() *VaultItem {
+	m0 := &VaultItem{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.Id = b.Id
+	x.Type = b.Type
+	x.TitleEncrypted = b.TitleEncrypted
+	x.PayloadEncrypted = b.PayloadEncrypted
+	x.MetaEncrypted = b.MetaEncrypted
+	x.Version = b.Version
+	x.IsDeleted = b.IsDeleted
+	x.UpdatedAt = b.UpdatedAt
+	x.Revision = b.Revision
+	return m0
+}
+
 type SyncRequest struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
+	state            protoimpl.MessageState `protogen:"hybrid.v1"`
 	LastKnownVersion int64                  `protobuf:"varint,1,opt,name=last_known_version,json=lastKnownVersion,proto3" json:"last_known_version,omitempty"`
 	Changes          []*VaultItem           `protobuf:"bytes,2,rep,name=changes,proto3" json:"changes,omitempty"`
 	unknownFields    protoimpl.UnknownFields
@@ -475,11 +664,6 @@ func (x *SyncRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SyncRequest.ProtoReflect.Descriptor instead.
-func (*SyncRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{6}
-}
-
 func (x *SyncRequest) GetLastKnownVersion() int64 {
 	if x != nil {
 		return x.LastKnownVersion
@@ -494,8 +678,32 @@ func (x *SyncRequest) GetChanges() []*VaultItem {
 	return nil
 }
 
+func (x *SyncRequest) SetLastKnownVersion(v int64) {
+	x.LastKnownVersion = v
+}
+
+func (x *SyncRequest) SetChanges(v []*VaultItem) {
+	x.Changes = v
+}
+
+type SyncRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	LastKnownVersion int64
+	Changes          []*VaultItem
+}
+
+func (b0 SyncRequest_builder) Build() *SyncRequest {
+	m0 := &SyncRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.LastKnownVersion = b.LastKnownVersion
+	x.Changes = b.Changes
+	return m0
+}
+
 type SyncResponse struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
+	state                protoimpl.MessageState `protogen:"hybrid.v1"`
 	CurrentServerVersion int64                  `protobuf:"varint,1,opt,name=current_server_version,json=currentServerVersion,proto3" json:"current_server_version,omitempty"`
 	Updates              []*VaultItem           `protobuf:"bytes,2,rep,name=updates,proto3" json:"updates,omitempty"`
 	Conflicts            []*VaultItem           `protobuf:"bytes,3,rep,name=conflicts,proto3" json:"conflicts,omitempty"`
@@ -528,11 +736,6 @@ func (x *SyncResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SyncResponse.ProtoReflect.Descriptor instead.
-func (*SyncResponse) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{7}
-}
-
 func (x *SyncResponse) GetCurrentServerVersion() int64 {
 	if x != nil {
 		return x.CurrentServerVersion
@@ -554,8 +757,38 @@ func (x *SyncResponse) GetConflicts() []*VaultItem {
 	return nil
 }
 
+func (x *SyncResponse) SetCurrentServerVersion(v int64) {
+	x.CurrentServerVersion = v
+}
+
+func (x *SyncResponse) SetUpdates(v []*VaultItem) {
+	x.Updates = v
+}
+
+func (x *SyncResponse) SetConflicts(v []*VaultItem) {
+	x.Conflicts = v
+}
+
+type SyncResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	CurrentServerVersion int64
+	Updates              []*VaultItem
+	Conflicts            []*VaultItem
+}
+
+func (b0 SyncResponse_builder) Build() *SyncResponse {
+	m0 := &SyncResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.CurrentServerVersion = b.CurrentServerVersion
+	x.Updates = b.Updates
+	x.Conflicts = b.Conflicts
+	return m0
+}
+
 type BlobMetadata struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
+	state          protoimpl.MessageState `protogen:"hybrid.v1"`
 	ItemId         string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
 	ChecksumSha256 []byte                 `protobuf:"bytes,2,opt,name=checksum_sha256,json=checksumSha256,proto3" json:"checksum_sha256,omitempty"`
 	TotalSize      int64                  `protobuf:"varint,3,opt,name=total_size,json=totalSize,proto3" json:"total_size,omitempty"`
@@ -588,11 +821,6 @@ func (x *BlobMetadata) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use BlobMetadata.ProtoReflect.Descriptor instead.
-func (*BlobMetadata) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{8}
-}
-
 func (x *BlobMetadata) GetItemId() string {
 	if x != nil {
 		return x.ItemId
@@ -614,8 +842,41 @@ func (x *BlobMetadata) GetTotalSize() int64 {
 	return 0
 }
 
+func (x *BlobMetadata) SetItemId(v string) {
+	x.ItemId = v
+}
+
+func (x *BlobMetadata) SetChecksumSha256(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.ChecksumSha256 = v
+}
+
+func (x *BlobMetadata) SetTotalSize(v int64) {
+	x.TotalSize = v
+}
+
+type BlobMetadata_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId         string
+	ChecksumSha256 []byte
+	TotalSize      int64
+}
+
+func (b0 BlobMetadata_builder) Build() *BlobMetadata {
+	m0 := &BlobMetadata{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ItemId = b.ItemId
+	x.ChecksumSha256 = b.ChecksumSha256
+	x.TotalSize = b.TotalSize
+	return m0
+}
+
 type UploadBlobRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
 	// Types that are valid to be assigned to Data:
 	//
 	//	*UploadBlobRequest_Metadata
@@ -650,11 +911,6 @@ func (x *UploadBlobRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UploadBlobRequest.ProtoReflect.Descriptor instead.
-func (*UploadBlobRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{9}
-}
-
 func (x *UploadBlobRequest) GetData() isUploadBlobRequest_Data {
 	if x != nil {
 		return x.Data
@@ -680,6 +936,110 @@ func (x *UploadBlobRequest) GetChunk() []byte {
 	return nil
 }
 
+func (x *UploadBlobRequest) SetMetadata(v *BlobMetadata) {
+	if v == nil {
+		x.Data = nil
+		return
+	}
+	x.Data = &UploadBlobRequest_Metadata{v}
+}
+
+func (x *UploadBlobRequest) SetChunk(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.Data = &UploadBlobRequest_Chunk{v}
+}
+
+func (x *UploadBlobRequest) HasData() bool {
+	if x == nil {
+		return false
+	}
+	return x.Data != nil
+}
+
+func (x *UploadBlobRequest) HasMetadata() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Data.(*UploadBlobRequest_Metadata)
+	return ok
+}
+
+func (x *UploadBlobRequest) HasChunk() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Data.(*UploadBlobRequest_Chunk)
+	return ok
+}
+
+func (x *UploadBlobRequest) ClearData() {
+	x.Data = nil
+}
+
+func (x *UploadBlobRequest) ClearMetadata() {
+	if _, ok := x.Data.(*UploadBlobRequest_Metadata); ok {
+		x.Data = nil
+	}
+}
+
+func (x *UploadBlobRequest) ClearChunk() {
+	if _, ok := x.Data.(*UploadBlobRequest_Chunk); ok {
+		x.Data = nil
+	}
+}
+
+const UploadBlobRequest_Data_not_set_case case_UploadBlobRequest_Data = 0
+const UploadBlobRequest_Metadata_case case_UploadBlobRequest_Data = 1
+const UploadBlobRequest_Chunk_case case_UploadBlobRequest_Data = 2
+
+func (x *UploadBlobRequest) WhichData() case_UploadBlobRequest_Data {
+	if x == nil {
+		return UploadBlobRequest_Data_not_set_case
+	}
+	switch x.Data.(type) {
+	case *UploadBlobRequest_Metadata:
+		return UploadBlobRequest_Metadata_case
+	case *UploadBlobRequest_Chunk:
+		return UploadBlobRequest_Chunk_case
+	default:
+		return UploadBlobRequest_Data_not_set_case
+	}
+}
+
+type UploadBlobRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Fields of oneof Data:
+	Metadata *BlobMetadata
+	Chunk    []byte
+	// -- end of Data
+}
+
+func (b0 UploadBlobRequest_builder) Build() *UploadBlobRequest {
+	m0 := &UploadBlobRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Metadata != nil {
+		x.Data = &UploadBlobRequest_Metadata{b.Metadata}
+	}
+	if b.Chunk != nil {
+		x.Data = &UploadBlobRequest_Chunk{b.Chunk}
+	}
+	return m0
+}
+
+type case_UploadBlobRequest_Data protoreflect.FieldNumber
+
+func (x case_UploadBlobRequest_Data) String() string {
+	md := file_gophkeeper_proto_msgTypes[9].Descriptor()
+	if x == 0 {
+		return "not set"
+	}
+	return protoimpl.X.MessageFieldStringOf(md, protoreflect.FieldNumber(x))
+}
+
 type isUploadBlobRequest_Data interface {
 	isUploadBlobRequest_Data()
 }
@@ -697,7 +1057,7 @@ func (*UploadBlobRequest_Metadata) isUploadBlobRequest_Data() {}
 func (*UploadBlobRequest_Chunk) isUploadBlobRequest_Data() {}
 
 type UploadBlobResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
 	ReceivedBytes int64                  `protobuf:"varint,2,opt,name=received_bytes,json=receivedBytes,proto3" json:"received_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -729,11 +1089,6 @@ func (x *UploadBlobResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UploadBlobResponse.ProtoReflect.Descriptor instead.
-func (*UploadBlobResponse) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{10}
-}
-
 func (x *UploadBlobResponse) GetItemId() string {
 	if x != nil {
 		return x.ItemId
@@ -748,8 +1103,32 @@ func (x *UploadBlobResponse) GetReceivedBytes() int64 {
 	return 0
 }
 
+func (x *UploadBlobResponse) SetItemId(v string) {
+	x.ItemId = v
+}
+
+func (x *UploadBlobResponse) SetReceivedBytes(v int64) {
+	x.ReceivedBytes = v
+}
+
+type UploadBlobResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId        string
+	ReceivedBytes int64
+}
+
+func (b0 UploadBlobResponse_builder) Build() *UploadBlobResponse {
+	m0 := &UploadBlobResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ItemId = b.ItemId
+	x.ReceivedBytes = b.ReceivedBytes
+	return m0
+}
+
 type DownloadBlobRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state         protoimpl.MessageState `protogen:"hybrid.v1"`
 	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -780,11 +1159,6 @@ func (x *DownloadBlobRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadBlobRequest.ProtoReflect.Descriptor instead.
-func (*DownloadBlobRequest) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{11}
-}
-
 func (x *DownloadBlobRequest) GetItemId() string {
 	if x != nil {
 		return x.ItemId
@@ -792,8 +1166,26 @@ func (x *DownloadBlobRequest) GetItemId() string {
 	return ""
 }
 
+func (x *DownloadBlobRequest) SetItemId(v string) {
+	x.ItemId = v
+}
+
+type DownloadBlobRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	ItemId string
+}
+
+func (b0 DownloadBlobRequest_builder) Build() *DownloadBlobRequest {
+	m0 := &DownloadBlobRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.ItemId = b.ItemId
+	return m0
+}
+
 type DownloadBlobResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"hybrid.v1"`
 	// Types that are valid to be assigned to Data:
 	//
 	//	*DownloadBlobResponse_Metadata
@@ -828,11 +1220,6 @@ func (x *DownloadBlobResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DownloadBlobResponse.ProtoReflect.Descriptor instead.
-func (*DownloadBlobResponse) Descriptor() ([]byte, []int) {
-	return file_gophkeeper_proto_rawDescGZIP(), []int{12}
-}
-
 func (x *DownloadBlobResponse) GetData() isDownloadBlobResponse_Data {
 	if x != nil {
 		return x.Data
@@ -856,6 +1243,110 @@ func (x *DownloadBlobResponse) GetChunk() []byte {
 		}
 	}
 	return nil
+}
+
+func (x *DownloadBlobResponse) SetMetadata(v *BlobMetadata) {
+	if v == nil {
+		x.Data = nil
+		return
+	}
+	x.Data = &DownloadBlobResponse_Metadata{v}
+}
+
+func (x *DownloadBlobResponse) SetChunk(v []byte) {
+	if v == nil {
+		v = []byte{}
+	}
+	x.Data = &DownloadBlobResponse_Chunk{v}
+}
+
+func (x *DownloadBlobResponse) HasData() bool {
+	if x == nil {
+		return false
+	}
+	return x.Data != nil
+}
+
+func (x *DownloadBlobResponse) HasMetadata() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Data.(*DownloadBlobResponse_Metadata)
+	return ok
+}
+
+func (x *DownloadBlobResponse) HasChunk() bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.Data.(*DownloadBlobResponse_Chunk)
+	return ok
+}
+
+func (x *DownloadBlobResponse) ClearData() {
+	x.Data = nil
+}
+
+func (x *DownloadBlobResponse) ClearMetadata() {
+	if _, ok := x.Data.(*DownloadBlobResponse_Metadata); ok {
+		x.Data = nil
+	}
+}
+
+func (x *DownloadBlobResponse) ClearChunk() {
+	if _, ok := x.Data.(*DownloadBlobResponse_Chunk); ok {
+		x.Data = nil
+	}
+}
+
+const DownloadBlobResponse_Data_not_set_case case_DownloadBlobResponse_Data = 0
+const DownloadBlobResponse_Metadata_case case_DownloadBlobResponse_Data = 1
+const DownloadBlobResponse_Chunk_case case_DownloadBlobResponse_Data = 2
+
+func (x *DownloadBlobResponse) WhichData() case_DownloadBlobResponse_Data {
+	if x == nil {
+		return DownloadBlobResponse_Data_not_set_case
+	}
+	switch x.Data.(type) {
+	case *DownloadBlobResponse_Metadata:
+		return DownloadBlobResponse_Metadata_case
+	case *DownloadBlobResponse_Chunk:
+		return DownloadBlobResponse_Chunk_case
+	default:
+		return DownloadBlobResponse_Data_not_set_case
+	}
+}
+
+type DownloadBlobResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Fields of oneof Data:
+	Metadata *BlobMetadata
+	Chunk    []byte
+	// -- end of Data
+}
+
+func (b0 DownloadBlobResponse_builder) Build() *DownloadBlobResponse {
+	m0 := &DownloadBlobResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	if b.Metadata != nil {
+		x.Data = &DownloadBlobResponse_Metadata{b.Metadata}
+	}
+	if b.Chunk != nil {
+		x.Data = &DownloadBlobResponse_Chunk{b.Chunk}
+	}
+	return m0
+}
+
+type case_DownloadBlobResponse_Data protoreflect.FieldNumber
+
+func (x case_DownloadBlobResponse_Data) String() string {
+	md := file_gophkeeper_proto_msgTypes[12].Descriptor()
+	if x == 0 {
+		return "not set"
+	}
+	return protoimpl.X.MessageFieldStringOf(md, protoreflect.FieldNumber(x))
 }
 
 type isDownloadBlobResponse_Data interface {
@@ -947,18 +1438,6 @@ const file_gophkeeper_proto_rawDesc = "" +
 	"\n" +
 	"UploadBlob\x12 .gophkeeper.v1.UploadBlobRequest\x1a!.gophkeeper.v1.UploadBlobResponse(\x01\x12Y\n" +
 	"\fDownloadBlob\x12\".gophkeeper.v1.DownloadBlobRequest\x1a#.gophkeeper.v1.DownloadBlobResponse0\x01B7Z5github.com/ioncode/gophkeeper/api/gen/go;gophkeeperv1b\x06proto3"
-
-var (
-	file_gophkeeper_proto_rawDescOnce sync.Once
-	file_gophkeeper_proto_rawDescData []byte
-)
-
-func file_gophkeeper_proto_rawDescGZIP() []byte {
-	file_gophkeeper_proto_rawDescOnce.Do(func() {
-		file_gophkeeper_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_gophkeeper_proto_rawDesc), len(file_gophkeeper_proto_rawDesc)))
-	})
-	return file_gophkeeper_proto_rawDescData
-}
 
 var file_gophkeeper_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_gophkeeper_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
